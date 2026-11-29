@@ -32,7 +32,10 @@ class _ListasReproState extends State<ListasRepro> {
   }
 
   String _tituloCancion(dynamic s) {
-    if (s is Map) return (s['title'] ?? s['name'] ?? 'Sin título').toString();
+    if (s is Map) {
+      return (s['title'] ?? s['name'] ?? 'Sin título').toString();
+    }
+
     try {
       return (s.title ?? s.name ?? 'Sin título').toString();
     } catch (_) {
@@ -82,13 +85,20 @@ class _ListasReproState extends State<ListasRepro> {
                 colors: [colores.primary, colores.secondary],
               ),
             ),
-            child: Icon(icon, size: 30, color: colores.onPrimary),
+            child: Icon(
+              icon,
+              size: 30,
+              color: colores.onPrimary,
+            ),
           ),
           title: Text(
             title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: txtStyle(size: 16, color: colores.onSurface),
+            style: txtStyle(
+              size: 16,
+              color: colores.onSurface,
+            ),
           ),
           subtitle: Text(
             sub,
@@ -123,7 +133,10 @@ class _ListasReproState extends State<ListasRepro> {
         ),
         title: Text(
           _abierta?.name ?? 'Listas',
-          style: txtStyle(size: 20, color: colores.onSurface),
+          style: txtStyle(
+            size: 20,
+            color: colores.onSurface,
+          ),
         ),
         leading: IconButton(
           onPressed: () {
@@ -138,7 +151,10 @@ class _ListasReproState extends State<ListasRepro> {
               );
             }
           },
-          icon: Icon(Icons.arrow_back, color: colores.onSurface),
+          icon: Icon(
+            Icons.arrow_back,
+            color: colores.onSurface,
+          ),
         ),
       ),
       body: Stack(
@@ -158,7 +174,8 @@ class _ListasReproState extends State<ListasRepro> {
                           onTap: () {
                             ListasScreen.activeQueue =
                                 List.from(_abierta!.songs);
-                            ListasScreen.activeSourceName = _abierta!.name;
+                            ListasScreen.activeSourceName =
+                                _abierta!.name;
                             widget.onPlaySong?.call(s);
                           },
                         ),

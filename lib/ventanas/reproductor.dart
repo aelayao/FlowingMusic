@@ -20,21 +20,19 @@ class Reproductor extends StatefulWidget {
 class _ReproductorState extends State<Reproductor> {
   final ServiceMusica _serviceMusica = ServiceMusica();
 
-  
-Widget _buildBackground() {
-  final esOscuro =
-      Theme.of(context).brightness == Brightness.dark;
+  Widget _buildBackground() {
+    final esOscuro =
+        Theme.of(context).brightness == Brightness.dark;
 
-  return Positioned.fill(
-    child: Image.asset(
-      esOscuro
-          ? 'assets/ply_bg.png'
-          : 'assets/ply_bg_claro.jpg',
-      fit: BoxFit.cover,
-    ),
-  );
-}
-
+    return Positioned.fill(
+      child: Image.asset(
+        esOscuro
+            ? 'assets/ply_bg.png'
+            : 'assets/ply_bg_claro.jpg',
+        fit: BoxFit.cover,
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -45,7 +43,10 @@ Widget _buildBackground() {
 
     if (cancionAct == null) {
       return Scaffold(
-        appBar: AppBar(backgroundColor: Colors.transparent, elevation: 0),
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+        ),
         body: Stack(
           fit: StackFit.expand,
           children: [
@@ -72,9 +73,14 @@ Widget _buildBackground() {
         leading: IconButton(
           onPressed: () => Navigator.push(
             context,
-            MaterialPageRoute(builder: (context) => const HomeScreen()),
+            MaterialPageRoute(
+              builder: (context) => const HomeScreen(),
+            ),
           ),
-          icon: Icon(Icons.arrow_back, color: colores.onSurface),
+          icon: Icon(
+            Icons.arrow_back,
+            color: colores.onSurface,
+          ),
         ),
       ),
       body: Stack(
@@ -171,7 +177,8 @@ Widget _buildBackground() {
                     builder: (context, snapshot) {
                       final position = snapshot.data ?? Duration.zero;
                       final duration =
-                          _serviceMusica.audioPlayer.duration ?? Duration.zero;
+                          _serviceMusica.audioPlayer.duration ??
+                              Duration.zero;
 
                       final maximo = duration.inMilliseconds > 0
                           ? duration.inMilliseconds.toDouble()
@@ -188,18 +195,22 @@ Widget _buildBackground() {
                             max: maximo,
                             onChanged: (value) {
                               _serviceMusica.audioPlayer.seek(
-                                Duration(milliseconds: value.toInt()),
+                                Duration(
+                                  milliseconds: value.toInt(),
+                                ),
                               );
                             },
                             activeColor: colores.primary,
-                            inactiveColor: colores.onSurface.withValues(
-                              alpha: 0.30,
-                            ),
+                            inactiveColor:
+                                colores.onSurface.withValues(alpha: 0.30),
                           ),
                           Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                            ),
                             child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              mainAxisAlignment:
+                                  MainAxisAlignment.spaceBetween,
                               children: [
                                 Text(
                                   _formatoDuracion(position),
@@ -252,7 +263,8 @@ Widget _buildBackground() {
                         ),
                       ),
                       StreamBuilder<PlayerState>(
-                        stream: _serviceMusica.audioPlayer.playerStateStream,
+                        stream:
+                            _serviceMusica.audioPlayer.playerStateStream,
                         builder: (context, snapshot) {
                           final estado = snapshot.data;
                           final playing = estado?.playing ?? false;
@@ -285,7 +297,9 @@ Widget _buildBackground() {
                                 setState(() {});
                               },
                               icon: Icon(
-                                playing ? Icons.pause : Icons.play_arrow,
+                                playing
+                                    ? Icons.pause
+                                    : Icons.play_arrow,
                                 size: 52,
                                 color: colores.onSurface,
                               ),

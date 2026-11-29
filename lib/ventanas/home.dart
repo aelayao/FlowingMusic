@@ -12,7 +12,6 @@ import 'package:material_ui/material_ui.dart';
 import '../elementos/texto.dart';
 import '../ajustes.dart';
 
-
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -29,24 +28,23 @@ class _HomeScreenState extends State<HomeScreen>
   bool _isLoading = true;
 
   Widget _buildBackground() {
-  final esOscuro =
-      Theme.of(context).brightness == Brightness.dark;
+    final esOscuro =
+        Theme.of(context).brightness == Brightness.dark;
 
-  return Positioned.fill(
-    child: Image.asset(
-      esOscuro
-          ? 'assets/home_bg.png'
-          : 'assets/home_bg_claro.jpg',
-      fit: BoxFit.cover,
-    ),
-  );
-}
+    return Positioned.fill(
+      child: Image.asset(
+        esOscuro
+            ? 'assets/home_bg.png'
+            : 'assets/home_bg_claro.jpg',
+        fit: BoxFit.cover,
+      ),
+    );
+  }
 
   @override
   void initState() {
     super.initState();
     _cargarCanciones();
-
     _tabController = TabController(length: 2, vsync: this);
   }
 
@@ -56,6 +54,8 @@ class _HomeScreenState extends State<HomeScreen>
     });
 
     _canciones = await _serviceMusica.scanCancion();
+
+    if (!mounted) return;
 
     setState(() {
       _isLoading = false;

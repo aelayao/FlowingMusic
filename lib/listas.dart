@@ -7,27 +7,40 @@ import 'package:shared_preferences/shared_preferences.dart';
 class PlaylistItem {
   final String name;
   final List<dynamic> songs;
-  PlaylistItem({required this.name, List<dynamic>? songs}) : songs = songs ?? [];
+
+  PlaylistItem({required this.name, List<dynamic>? songs})
+      : songs = songs ?? [];
 }
 
 class ListasScreen extends StatefulWidget {
   final List<dynamic> deviceSongs;
-  final void Function(dynamic song, List<dynamic> queue, String sourceName)? onPlaySong;
+  final void Function(dynamic song, List<dynamic> queue, String sourceName)?
+      onPlaySong;
 
   static List<dynamic> activeQueue = [];
   static String activeSourceName = 'Canciones';
   static PlaylistItem? pendingOpen;
-  static List<PlaylistItem> get currentLists => _ListasScreenState.currentLists;
+  static List<PlaylistItem> get currentLists =>
+      _ListasScreenState.currentLists;
 
-  const ListasScreen({super.key, this.deviceSongs = const [], this.onPlaySong});
+  const ListasScreen({
+    super.key,
+    this.deviceSongs = const [],
+    this.onPlaySong,
+  });
 
-  static void openActiveInListas(BuildContext context, {int tabIndex = 1, TabController? tabController}) {
+  static void openActiveInListas(BuildContext context,
+      {int tabIndex = 1, TabController? tabController}) {
     tabController?.animateTo(tabIndex);
+
     final found = currentLists.cast<PlaylistItem?>().firstWhere(
-      (p) => p?.name == activeSourceName,
-      orElse: () => null,
-    );
-    pendingOpen = found ?? PlaylistItem(name: activeSourceName, songs: List.from(activeQueue));
+          (p) => p?.name == activeSourceName,
+          orElse: () => null,
+        );
+
+    pendingOpen =
+        found ?? PlaylistItem(name: activeSourceName, songs: List.from(activeQueue));
+
     _ListasScreenState.instance?._syncPending();
     Navigator.of(context).popUntil((route) => route.isFirst);
   }
@@ -36,9 +49,12 @@ class ListasScreen extends StatefulWidget {
   State<ListasScreen> createState() => _ListasScreenState();
 }
 
-class _ListasScreenState extends State<ListasScreen> with AutomaticKeepAliveClientMixin {
+class _ListasScreenState extends State<ListasScreen>
+    with AutomaticKeepAliveClientMixin {
   static const _key = 'flowing_music_playlists_v1';
-  static List<PlaylistItem> currentLists = [PlaylistItem(name: 'Favoritos')];
+  static List<PlaylistItem> currentLists = [
+    PlaylistItem(name: 'Favoritos')
+  ];
   static _ListasScreenState? instance;
 
   PlaylistItem? _selected;
@@ -74,60 +90,100 @@ class _ListasScreenState extends State<ListasScreen> with AutomaticKeepAliveClie
   }
 
   String _songId(dynamic s) {
-    if (s is Map) return (s['data'] ?? s['uri'] ?? s['id'] ?? s['title'] ?? s).toString();
-    for (final fn in [() => s.data, () => s.uri, () => s.path, () => s.id, () => s.title]) {
-      try { final v = fn(); if (v != null) return v.toString(); } catch (_) {}
+    if (s is Map) {
+      return (s['data'] ?? s['uri'] ?? s['id'] ?? s['title'] ?? s).toString();
     }
+
+    for (final fn in [
+      () => s.data,
+      () => s.uri,
+      () => s.path,
+      () => s.id,
+      () => s.title
+    ]) {
+      try {
+        final v = fn();
+        if (v != null) return v.toString();
+      } catch (_) {}
+    }
+
     return s.toString();
   }
 
   String _title(dynamic s) {
-    if (s is Map) return (s['title'] ?? s['name'] ?? 'Sin título').toString();
-    try { return (s.title ?? s.name ?? 'Sin título').toString(); } catch (_) { return s.toString(); }
+    if (s is Map) {
+      return (s['title'] ?? s['name'] ?? 'Sin título').toString();
+    }
+
+    try {
+      return (s.title ?? s.name ?? 'Sin título').toString();
+    } catch (_) {
+      return s.toString();
+    }
   }
 
   Future<void> _saveDisk() async {
     final prefs = await SharedPreferences.getInstance();
-    final data = currentLists.map((p) => {
-      'name': p.name,
-      'songs': p.songs.map(_songId).toList(),
-    }).toList();
+
+    final data = currentLists
+        .map((p) => {
+              'name': p.name,
+              'songs': p.songs.map(_songId).toList(),
+            })
+        .toList();
+
     await prefs.setString(_key, jsonEncode(data));
   }
 
   Future<void> _loadSaved() async {
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString(_key);
+
     if (raw == null || !mounted) return;
 
     final List decoded = jsonDecode(raw);
-    final byId = {for (final s in widget.deviceSongs) _songId(s): s};
+    final byId = {
+      for (final s in widget.deviceSongs) _songId(s): s
+    };
 
     setState(() {
-      currentLists = decoded.map((item) => PlaylistItem(
-        name: item['name'].toString(),
-        songs: [
-          for (final id in (item['songs'] as List))
-            if (byId.containsKey(id.toString())) byId[id.toString()],
-        ],
-      )).toList();
-      if (currentLists.isEmpty) currentLists.add(PlaylistItem(name: 'Favoritos'));
+      currentLists = decoded
+          .map((item) => PlaylistItem(
+                name: item['name'].toString(),
+                songs: [
+                  for (final id in (item['songs'] as List))
+                    if (byId.containsKey(id.toString()))
+                      byId[id.toString()],
+                ],
+              ))
+          .toList();
+
+      if (currentLists.isEmpty) {
+        currentLists.add(PlaylistItem(name: 'Favoritos'));
+      }
     });
   }
 
   void _addList() {
     final n = _ctrl.text.trim();
+
     if (n.isNotEmpty) {
       setState(() {
         currentLists.add(PlaylistItem(name: n));
         _ctrl.clear();
         _creating = false;
       });
+
       _saveDisk();
     }
   }
 
-  Widget _card({required String title, required String sub, required IconData icon, required VoidCallback onTap}) {
+  Widget _card({
+    required String title,
+    required String sub,
+    required IconData icon,
+    required VoidCallback onTap,
+  }) {
     final c = Theme.of(context).colorScheme;
     final oscuro = Theme.of(context).brightness == Brightness.dark;
 
@@ -136,25 +192,45 @@ class _ListasScreenState extends State<ListasScreen> with AutomaticKeepAliveClie
       decoration: BoxDecoration(
         color: c.surface.withValues(alpha: oscuro ? 0.80 : 0.92),
         borderRadius: BorderRadius.circular(20),
-        border: Border(bottom: BorderSide(color: c.primary.withValues(alpha: 0.65), width: 3)),
+        border: Border(
+          bottom: BorderSide(
+            color: c.primary.withValues(alpha: 0.65),
+            width: 3,
+          ),
+        ),
       ),
       child: Material(
         type: MaterialType.transparency,
         child: ListTile(
-          contentPadding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+          contentPadding:
+              const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
           leading: Container(
             height: 50,
             width: 50,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(100),
-              gradient: LinearGradient(colors: [c.primary, c.secondary]),
+              gradient: LinearGradient(
+                colors: [c.primary, c.secondary],
+              ),
             ),
             child: Icon(icon, size: 30, color: c.onPrimary),
           ),
-          title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis,
-            style: txtStyle(size: 16, color: c.onSurface)),
-          subtitle: Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis,
-            style: txtStyle(size: 14, weight: regular, color: c.onSurface.withValues(alpha: 0.75))),
+          title: Text(
+            title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: txtStyle(size: 16, color: c.onSurface),
+          ),
+          subtitle: Text(
+            sub,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: txtStyle(
+              size: 14,
+              weight: regular,
+              color: c.onSurface.withValues(alpha: 0.75),
+            ),
+          ),
           onTap: onTap,
         ),
       ),
@@ -164,95 +240,149 @@ class _ListasScreenState extends State<ListasScreen> with AutomaticKeepAliveClie
   @override
   Widget build(BuildContext context) {
     super.build(context);
+
     final c = Theme.of(context).colorScheme;
 
     if (_selected != null) {
       final p = _selected!;
-      return ListView(padding: const EdgeInsets.all(16), children: [
-        Row(children: [
-          IconButton(
-            onPressed: () => setState(() { _selected = null; _picking = false; }),
-            icon: Icon(Icons.arrow_back, color: c.primary),
-          ),
-          Expanded(child: Text(p.name, style: txtStyle(size: 20, color: c.onSurface))),
-          TextButton(
-            onPressed: () => setState(() => _picking = !_picking),
-            child: Text(_picking ? 'Listo' : '+ Agregar', style: txtStyle(size: 15, color: c.primary)),
-          ),
-        ]),
-        if (_picking)
-          for (final s in widget.deviceSongs)
-            _card(
-              title: _title(s),
-              sub: p.songs.contains(s) ? 'En la lista (toca para quitar)' : 'Toca para agregar',
-              icon: p.songs.contains(s) ? Icons.check : Icons.add,
-              onTap: () {
-                setState(() => p.songs.contains(s) ? p.songs.remove(s) : p.songs.add(s));
-                _saveDisk();
-              },
-            ),
-        if (!_picking && p.songs.isEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 32),
-            child: Center(child: Text('Playlist vacía', style: txtStyle(size: 16, weight: regular, color: c.onSurface))),
-          ),
-        if (!_picking)
-          for (final s in p.songs)
-            _card(
-              title: _title(s),
-              sub: 'Reproducir',
-              icon: Icons.play_arrow_rounded,
-              onTap: () {
-                ListasScreen.activeQueue = List.from(p.songs);
-                ListasScreen.activeSourceName = p.name;
-                widget.onPlaySong?.call(s, ListasScreen.activeQueue, p.name);
-              },
-            ),
-      ]);
-    }
 
-    return ListView(padding: const EdgeInsets.all(16), children: [
-      for (final p in currentLists)
-        _card(
-          title: p.name,
-          sub: '${p.songs.length} canciones',
-          icon: p.name == 'Favoritos' ? Icons.favorite : Icons.queue_music,
-          onTap: () => setState(() => _selected = p),
-        ),
-      _card(
-        title: 'Agregar playlist',
-        sub: 'Crear nueva lista',
-        icon: Icons.add,
-        onTap: () => setState(() => _creating = !_creating),
-      ),
-      if (_creating)
-        Container(
-          margin: const EdgeInsets.symmetric(horizontal: 5),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-          decoration: BoxDecoration(
-            color: c.surface.withValues(alpha: 0.90),
-            borderRadius: BorderRadius.circular(20),
-            border: Border(bottom: BorderSide(color: c.primary.withValues(alpha: 0.65), width: 3)),
+      return ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Row(
+            children: [
+              IconButton(
+                onPressed: () => setState(() {
+                  _selected = null;
+                  _picking = false;
+                }),
+                icon: Icon(Icons.arrow_back, color: c.primary),
+              ),
+              Expanded(
+                child: Text(
+                  p.name,
+                  style: txtStyle(size: 20, color: c.onSurface),
+                ),
+              ),
+              TextButton(
+                onPressed: () => setState(() => _picking = !_picking),
+                child: Text(
+                  _picking ? 'Listo' : '+ Agregar',
+                  style: txtStyle(size: 15, color: c.primary),
+                ),
+              ),
+            ],
           ),
-          child: Row(children: [
-            Expanded(
-              child: TextField(
-                controller: _ctrl,
-                style: txtStyle(size: 15, color: c.onSurface),
-                cursorColor: c.primary,
-                decoration: InputDecoration(
-                  hintText: 'Nombre de la playlist...',
-                  hintStyle: txtStyle(size: 14, weight: regular, color: c.onSurface.withValues(alpha: 0.60)),
-                  border: InputBorder.none,
+          if (_picking)
+            for (final s in widget.deviceSongs)
+              _card(
+                title: _title(s),
+                sub: p.songs.contains(s)
+                    ? 'En la lista (toca para quitar)'
+                    : 'Toca para agregar',
+                icon: p.songs.contains(s) ? Icons.check : Icons.add,
+                onTap: () {
+                  setState(() {
+                    p.songs.contains(s) ? p.songs.remove(s) : p.songs.add(s);
+                  });
+                  _saveDisk();
+                },
+              ),
+          if (!_picking && p.songs.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 32),
+              child: Center(
+                child: Text(
+                  'Playlist vacía',
+                  style: txtStyle(
+                    size: 16,
+                    weight: regular,
+                    color: c.onSurface,
+                  ),
                 ),
               ),
             ),
-            TextButton(
-              onPressed: _addList,
-              child: Text('Crear', style: txtStyle(size: 15, color: c.primary)),
-            ),
-          ]),
+          if (!_picking)
+            for (final s in p.songs)
+              _card(
+                title: _title(s),
+                sub: 'Reproducir',
+                icon: Icons.play_arrow_rounded,
+                onTap: () {
+                  ListasScreen.activeQueue = List.from(p.songs);
+                  ListasScreen.activeSourceName = p.name;
+                  widget.onPlaySong?.call(
+                    s,
+                    ListasScreen.activeQueue,
+                    p.name,
+                  );
+                },
+              ),
+        ],
+      );
+    }
+
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        for (final p in currentLists)
+          _card(
+            title: p.name,
+            sub: '${p.songs.length} canciones',
+            icon: p.name == 'Favoritos'
+                ? Icons.favorite
+                : Icons.queue_music,
+            onTap: () => setState(() => _selected = p),
+          ),
+        _card(
+          title: 'Agregar playlist',
+          sub: 'Crear nueva lista',
+          icon: Icons.add,
+          onTap: () => setState(() => _creating = !_creating),
         ),
-    ]);
+        if (_creating)
+          Container(
+            margin: const EdgeInsets.symmetric(horizontal: 5),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+            decoration: BoxDecoration(
+              color: c.surface.withValues(alpha: 0.90),
+              borderRadius: BorderRadius.circular(20),
+              border: Border(
+                bottom: BorderSide(
+                  color: c.primary.withValues(alpha: 0.65),
+                  width: 3,
+                ),
+              ),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _ctrl,
+                    style: txtStyle(size: 15, color: c.onSurface),
+                    cursorColor: c.primary,
+                    decoration: InputDecoration(
+                      hintText: 'Nombre de la playlist...',
+                      hintStyle: txtStyle(
+                        size: 14,
+                        weight: regular,
+                        color: c.onSurface.withValues(alpha: 0.60),
+                      ),
+                      border: InputBorder.none,
+                    ),
+                  ),
+                ),
+                TextButton(
+                  onPressed: _addList,
+                  child: Text(
+                    'Crear',
+                    style: txtStyle(size: 15, color: c.primary),
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
   }
 }

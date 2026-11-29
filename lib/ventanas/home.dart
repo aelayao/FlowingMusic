@@ -2,6 +2,7 @@ import 'package:flowing_music/elementos/canciones_ui.dart';
 import 'package:flowing_music/elementos/mini_player.dart';
 import 'package:flowing_music/reproductor/service_musica.dart';
 import 'package:flowing_music/reproductor/canciones_model.dart';
+import 'package:flowing_music/listas.dart';
 
 import 'reproductor.dart';
 
@@ -159,43 +160,68 @@ class _HomeScreenState extends State<HomeScreen>
                             ],
                           ),
                         )
-                      : _canciones.isEmpty
-                      ? Center(
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(Icons.music_off, size: 80, color: lila),
-                              SizedBox(height: 16),
-                              Text(
-                                'No se encontraron canciones. Descarga algunos archivos de audio y vuelve a intentarlo.',
-                                style: txtStyle(color: rosaOsc),
-                              ),
-                              SizedBox(height: 16),
-
-                              ElevatedButton(
-                                onPressed: _cargarCanciones,
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: moradoP,
-                                  //foregroundColor: negro,
-                                ),
-                                child: Text(
-                                  'Buscar de nuevo',
-                                  style: txtStyle(),
-                                ),
-                              ),
-                            ],
-                          ),
-                        )
-                      : ListView.builder(
-                          padding: EdgeInsets.all(16),
-                          itemCount: _canciones.length,
-                          itemBuilder: (context, idx) {
-                            return SongTile(
-                              cancion: _canciones[idx],
-                              isPlaying: _serviceMusica.currentIndex == idx,
-                              onTap: () => _tapCancion(idx),
-                            );
-                          },
+                      : TabBarView(
+                          controller: _tabController,
+                          children: [
+                            _canciones.isEmpty
+                                ? Center(
+                                    child: Column(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        Icon(
+                                          Icons.music_off,
+                                          size: 80,
+                                          color: lila,
+                                        ),
+                                        SizedBox(height: 16),
+                                        Text(
+                                          'No se encontraron canciones. Descarga algunos archivos de audio y vuelve a intentarlo.',
+                                          style: txtStyle(color: rosaOsc),
+                                        ),
+                                        SizedBox(height: 16),
+                                        ElevatedButton(
+                                          onPressed: _cargarCanciones,
+                                          style: ElevatedButton.styleFrom(
+                                            backgroundColor: moradoP,
+                                          ),
+                                          child: Text(
+                                            'Buscar de nuevo',
+                                            style: txtStyle(),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  )
+                                : ListView.builder(
+                                    padding: EdgeInsets.all(16),
+                                    itemCount: _canciones.length,
+                                    itemBuilder: (context, idx) {
+                                      return SongTile(
+                                        cancion: _canciones[idx],
+                                        isPlaying:
+                                            _serviceMusica.currentIndex == idx,
+                                        onTap: () {
+                                          ListasScreen.activeQueue = List.from(
+                                            _canciones,
+                                          );
+                                          ListasScreen.activeSourceName =
+                                              'Canciones';
+                                          _tapCancion(idx);
+                                        },
+                                      );
+                                    },
+                                  ),
+                            ListasScreen(
+                              deviceSongs: _canciones,
+                              onPlaySong: (song, queue, sourceName) {
+                                final idx = _canciones.indexOf(song);
+                                if (idx != -1) {
+                                  _tapCancion(idx);
+                                }
+                              },
+                            ),
+                          ],
                         ),
                 ),
                 if (_serviceMusica.cancionAct != null)

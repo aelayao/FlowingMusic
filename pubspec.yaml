@@ -1,7 +1,7 @@
 name: flowing_music
 description: "A new Flutter project."
 publish_to: 'none'
-version: 0.1.0+1
+version: 0.1.1
 
 environment:
   sdk: '>=3.13.0 <4.0.0'
@@ -20,6 +20,7 @@ dependencies:
   just_audio: ^0.10.6 # audio player para aplicaciones de flutter
   material_ui: ^1.11.1
   on_audio_query_pluse: ^3.0.7
+  shared_preferences: ^2.5.6
   # https://github.com/Hamad-Anwar/Neumorphic-Music_Player-Flutter
   
 
@@ -32,9 +33,13 @@ flutter:
   uses-material-design: true
 
   assets:
-    - assets/home_bg.png
-    - assets/listas_bg.png
-    - assets/ply_bg.png
+  - assets/home_bg.png
+  - assets/home_bg_claro.jpg
+  - assets/listas_bg.png
+  - assets/ply_bg.png
+  - assets/ply_bg_claro.jpg
+  - assets/listas_bg_claro.jpg
+    
     
   fonts:
     - family: Gabarito

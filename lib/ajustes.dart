@@ -1,4 +1,6 @@
+
 import 'package:material_ui/material_ui.dart';
+import 'package:flowing_music/temas/control_tema.dart';
 
 class AjustesScreen extends StatelessWidget {
   const AjustesScreen({super.key});
@@ -14,11 +16,20 @@ class AjustesScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(20.0),
         children: [
-          SwitchListTile(
-            title: const Text('Modo Oscuro'),
-            subtitle: const Text('Activar o desactivar tema oscuro'),
-            value: true,
-            onChanged: (bool val) {},
+          ValueListenableBuilder<bool>(
+            valueListenable: modoOscuroNotifier,
+            builder: (context, modoOscuroActivo, child) {
+              return SwitchListTile(
+                title: const Text('Modo Oscuro'),
+                subtitle: const Text(
+                  'Activar o desactivar tema oscuro',
+                ),
+                value: modoOscuroActivo,
+                onChanged: (bool val) {
+                  modoOscuroNotifier.value = val;
+                },
+              );
+            },
           ),
           SwitchListTile(
             title: const Text('Reproducción Aleatoria'),

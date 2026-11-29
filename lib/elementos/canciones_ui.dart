@@ -1,8 +1,7 @@
+
 import 'package:flowing_music/elementos/texto.dart';
 import 'package:flowing_music/reproductor/canciones_model.dart';
 import 'package:material_ui/material_ui.dart';
-
-import '../temas/colores.dart';
 
 class SongTile extends StatelessWidget {
   final Cancion cancion;
@@ -18,21 +17,45 @@ class SongTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colores = Theme.of(context).colorScheme;
+    final esOscuro =
+        Theme.of(context).brightness == Brightness.dark;
+
+    final colorFondo = colores.surface.withValues(
+      alpha: esOscuro ? 0.80 : 0.92,
+    );
+
+    final colorBorde = colores.primary.withValues(
+      alpha: 0.65,
+    );
+
+    final colorIcono = isPlaying
+        ? colores.secondary
+        : colores.primary;
+
     return Container(
-      margin: EdgeInsets.only(bottom: 12, left: 5, right: 5),
+      margin: const EdgeInsets.only(
+        bottom: 12,
+        left: 5,
+        right: 5,
+      ),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [transpP, transpL],
-        ),
+        color: colorFondo,
         borderRadius: BorderRadius.circular(20),
-        border: Border(bottom: BorderSide(color: negro, width: 5)),
+        border: Border(
+          bottom: BorderSide(
+            color: colorBorde,
+            width: 3,
+          ),
+        ),
       ),
       child: Material(
         type: MaterialType.transparency,
         child: ListTile(
-          contentPadding: EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+          contentPadding: const EdgeInsets.symmetric(
+            vertical: 8,
+            horizontal: 16,
+          ),
           leading: Container(
             height: 50,
             width: 50,
@@ -41,40 +64,52 @@ class SongTile extends StatelessWidget {
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: isPlaying ? [rosaOsc, rosaClr] : [rosaClr, rosaOsc],
+                colors: [
+                  colores.primary,
+                  colores.secondary,
+                ],
               ),
             ),
             child: Icon(
-              isPlaying ? Icons.star_rounded : Icons.star_outline_rounded,
+              isPlaying
+                  ? Icons.star_rounded
+                  : Icons.star_outline_rounded,
               size: 40,
-              color: isPlaying ? rosa : rosaClr,
+              color: colores.onPrimary,
             ),
           ),
           title: Text(
+            cancion.title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            cancion.title,
-            style: isPlaying
-                ? txtStyle(size: 16, color: rosaClr)
-                : txtStyle(size: 16),
+            style: txtStyle(
+              size: 16,
+              color: isPlaying
+                  ? colores.secondary
+                  : colores.onSurface,
+            ),
           ),
-          subtitle: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                cancion.artist,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: txtStyle(size: 14, weight: regular),
+          subtitle: Text(
+            cancion.artist,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: txtStyle(
+              size: 14,
+              weight: regular,
+              color: colores.onSurface.withValues(
+                alpha: 0.75,
               ),
-            ],
+            ),
           ),
-          trailing: cancion.duration.inSeconds > 0
-              ? Text(
-                  _formatoDuracion(cancion.duration),
-                  style: txtStyle(size: 16),
-                )
-              : Text('--:--', style: txtStyle(size: 16)),
+          trailing: Text(
+            cancion.duration.inSeconds > 0
+                ? _formatoDuracion(cancion.duration)
+                : '--:--',
+            style: txtStyle(
+              size: 16,
+              color: colores.onSurface,
+            ),
+          ),
           onTap: onTap,
         ),
       ),
@@ -83,8 +118,11 @@ class SongTile extends StatelessWidget {
 
   String _formatoDuracion(Duration duration) {
     String dosDig(int n) => n.toString().padLeft(2, '0');
+
     final int minutes = duration.inMinutes.remainder(60);
-    final String seconds = dosDig(duration.inSeconds.remainder(60));
+    final String seconds =
+        dosDig(duration.inSeconds.remainder(60));
+
     return '$minutes:$seconds';
   }
 }

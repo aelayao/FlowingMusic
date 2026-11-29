@@ -1,5 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:flowing_music/temas/tema_osc.dart';
+
 import 'home.dart';
+
+import 'package:material_ui/material_ui.dart';
 
 class FlowingMusicApp extends StatelessWidget {
   const FlowingMusicApp({super.key});
@@ -9,11 +12,7 @@ class FlowingMusicApp extends StatelessWidget {
     return MaterialApp(
       title: 'Flowing Music',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        brightness: Brightness.dark,
-        scaffoldBackgroundColor: const Color(0xFF1E1335),
-        primaryColor: const Color(0xFF533285),
-      ),
+      theme: modoOscuro,
       home: const HomeScreen(),
     );
   }

@@ -1,6 +1,7 @@
 
 import 'dart:convert';
 import 'package:flowing_music/elementos/texto.dart';
+import 'package:flowing_music/temas/colores.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -178,6 +179,22 @@ class _ListasScreenState extends State<ListasScreen>
     }
   }
 
+  // Degradados de las tarjetas según el tema.
+  List<Color> _coloresTarjeta(bool oscuro) {
+    if (oscuro) {
+    return [
+      aj.withValues(alpha: 0.85),
+      ply2.withValues(alpha: 0.90),
+      fondoM.withValues(alpha: 0.95),
+    ];
+  }
+
+  return [
+    azul.withValues(alpha: 0.85),
+    rosa.withValues(alpha: 0.85),
+  ];
+}
+
   Widget _card({
     required String title,
     required String sub,
@@ -185,16 +202,21 @@ class _ListasScreenState extends State<ListasScreen>
     required VoidCallback onTap,
   }) {
     final c = Theme.of(context).colorScheme;
-    final oscuro = Theme.of(context).brightness == Brightness.dark;
+    final oscuro =
+        Theme.of(context).brightness == Brightness.dark;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12, left: 5, right: 5),
       decoration: BoxDecoration(
-        color: c.surface.withValues(alpha: oscuro ? 0.80 : 0.92),
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: _coloresTarjeta(oscuro),
+        ),
         borderRadius: BorderRadius.circular(20),
         border: Border(
           bottom: BorderSide(
-            color: c.primary.withValues(alpha: 0.65),
+            color: negro.withValues(alpha: 0.95),
             width: 3,
           ),
         ),
@@ -209,11 +231,9 @@ class _ListasScreenState extends State<ListasScreen>
             width: 50,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(100),
-              gradient: LinearGradient(
-                colors: [c.primary, c.secondary],
-              ),
+              color: rosaOsc,
             ),
-            child: Icon(icon, size: 30, color: c.onPrimary),
+            child: Icon(icon, size: 30, color: Colors.white),
           ),
           title: Text(
             title,
@@ -242,6 +262,8 @@ class _ListasScreenState extends State<ListasScreen>
     super.build(context);
 
     final c = Theme.of(context).colorScheme;
+    final oscuro =
+        Theme.of(context).brightness == Brightness.dark;
 
     if (_selected != null) {
       final p = _selected!;
@@ -345,11 +367,15 @@ class _ListasScreenState extends State<ListasScreen>
             margin: const EdgeInsets.symmetric(horizontal: 5),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
             decoration: BoxDecoration(
-              color: c.surface.withValues(alpha: 0.90),
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: _coloresTarjeta(oscuro),
+              ),
               borderRadius: BorderRadius.circular(20),
               border: Border(
                 bottom: BorderSide(
-                  color: c.primary.withValues(alpha: 0.65),
+                  color: negro.withValues(alpha: 0.95),
                   width: 3,
                 ),
               ),

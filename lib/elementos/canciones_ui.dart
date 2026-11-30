@@ -1,6 +1,7 @@
 
 import 'package:flowing_music/elementos/texto.dart';
 import 'package:flowing_music/reproductor/canciones_model.dart';
+import 'package:flowing_music/temas/colores.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SongTile extends StatelessWidget {
@@ -21,17 +22,15 @@ class SongTile extends StatelessWidget {
     final esOscuro =
         Theme.of(context).brightness == Brightness.dark;
 
-    final colorFondo = colores.surface.withValues(
-      alpha: esOscuro ? 0.80 : 0.92,
-    );
-
-    final colorBorde = colores.primary.withValues(
-      alpha: 0.65,
-    );
-
-    final colorIcono = isPlaying
-        ? colores.secondary
-        : colores.primary;
+    final coloresFondo = esOscuro
+        ? [
+            fondoM.withValues(alpha: 0.90),
+            ply2.withValues(alpha: 0.85),
+          ]
+        : [
+            azul.withValues(alpha: 0.85),
+            rosa.withValues(alpha: 0.85),
+          ];
 
     return Container(
       margin: const EdgeInsets.only(
@@ -40,11 +39,15 @@ class SongTile extends StatelessWidget {
         right: 5,
       ),
       decoration: BoxDecoration(
-        color: colorFondo,
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: coloresFondo,
+        ),
         borderRadius: BorderRadius.circular(20),
         border: Border(
           bottom: BorderSide(
-            color: colorBorde,
+            color: negro.withValues(alpha: 0.95),
             width: 3,
           ),
         ),
@@ -59,23 +62,15 @@ class SongTile extends StatelessWidget {
           leading: Container(
             height: 50,
             width: 50,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(100),
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  colores.primary,
-                  colores.secondary,
-                ],
-              ),
+            decoration: const BoxDecoration(
+              color: rosaOsc,
+              shape: BoxShape.circle,
             ),
-            child: Icon(
-              isPlaying
-                  ? Icons.star_rounded
-                  : Icons.star_outline_rounded,
-              size: 40,
-              color: colores.onPrimary,
+            child: const Center(
+              child: CustomPaint(
+                size: Size(34, 34),
+                painter: _EstrellaMaquetado(),
+              ),
             ),
           ),
           title: Text(
@@ -124,5 +119,35 @@ class SongTile extends StatelessWidget {
         dosDig(duration.inSeconds.remainder(60));
 
     return '$minutes:$seconds';
+  }
+}
+
+class _EstrellaMaquetado extends CustomPainter {
+  const _EstrellaMaquetado();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = rosaClr
+      ..style = PaintingStyle.fill
+      ..isAntiAlias = true;
+
+    final cx = size.width / 2;
+    final cy = size.height / 2;
+
+    final path = Path()
+      ..moveTo(cx, 0)
+      ..cubicTo(cx + 3, cy - 5, cx + 5, cy - 3, size.width, cy)
+      ..cubicTo(cx + 5, cy + 3, cx + 3, cy + 5, cx, size.height)
+      ..cubicTo(cx - 3, cy + 5, cx - 5, cy + 3, 0, cy)
+      ..cubicTo(cx - 5, cy - 3, cx - 3, cy - 5, cx, 0)
+      ..close();
+
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _EstrellaMaquetado oldDelegate) {
+    return false;
   }
 }

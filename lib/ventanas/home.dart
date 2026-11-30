@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../elementos/texto.dart';
 import '../ajustes.dart';
+import '../temas/colores.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -24,6 +25,7 @@ class _HomeScreenState extends State<HomeScreen>
   late TabController _tabController;
 
   final ServiceMusica _serviceMusica = ServiceMusica();
+
   List<Cancion> _canciones = [];
   bool _isLoading = true;
 
@@ -44,11 +46,18 @@ class _HomeScreenState extends State<HomeScreen>
   @override
   void initState() {
     super.initState();
+
+    _tabController = TabController(
+      length: 2,
+      vsync: this,
+    );
+
     _cargarCanciones();
-    _tabController = TabController(length: 2, vsync: this);
   }
 
   Future<void> _cargarCanciones() async {
+    if (!mounted) return;
+
     setState(() {
       _isLoading = true;
     });
@@ -63,14 +72,19 @@ class _HomeScreenState extends State<HomeScreen>
   }
 
   void _tapCancion(int idx) async {
-    _serviceMusica.play(idx);
+    await _serviceMusica.play(idx);
+
+    if (!mounted) return;
+
     setState(() {});
   }
 
   void _reproductorOpen(BuildContext context) {
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (context) => Reproductor()),
+      MaterialPageRoute(
+        builder: (context) => const Reproductor(),
+      ),
     );
   }
 
@@ -83,6 +97,7 @@ class _HomeScreenState extends State<HomeScreen>
   @override
   Widget build(BuildContext context) {
     final colores = Theme.of(context).colorScheme;
+
     final esOscuro =
         Theme.of(context).brightness == Brightness.dark;
 
@@ -97,16 +112,22 @@ class _HomeScreenState extends State<HomeScreen>
             fontFamily: 'RussoOne',
             fontSize: 30,
             decoration: TextDecoration.underline,
-            color: colores.primary,
+            color: esOscuro ? lila : rosaOsc,
           ),
         ),
         actions: [
           IconButton(
-            icon: Icon(Icons.refresh, color: colores.primary),
+            icon: Icon(
+              Icons.refresh,
+              color: colores.primary,
+            ),
             onPressed: _cargarCanciones,
           ),
           IconButton(
-            icon: Icon(Icons.settings, color: colores.primary),
+            icon: Icon(
+              Icons.settings,
+              color: colores.primary,
+            ),
             onPressed: () {
               Navigator.push(
                 context,
@@ -126,7 +147,9 @@ class _HomeScreenState extends State<HomeScreen>
             child: Column(
               children: [
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20.0,
+                  ),
                   child: Container(
                     decoration: BoxDecoration(
                       color: colores.surface.withValues(
@@ -163,11 +186,13 @@ class _HomeScreenState extends State<HomeScreen>
                     ),
                   ),
                 ),
+
                 Expanded(
                   child: _isLoading
                       ? Center(
                           child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
+                            mainAxisAlignment:
+                                MainAxisAlignment.center,
                             children: [
                               CircularProgressIndicator(
                                 color: colores.primary,
@@ -183,6 +208,7 @@ class _HomeScreenState extends State<HomeScreen>
                       : TabBarView(
                           controller: _tabController,
                           children: [
+                            // Pestaña de canciones
                             _canciones.isEmpty
                                 ? Center(
                                     child: Column(
@@ -205,7 +231,8 @@ class _HomeScreenState extends State<HomeScreen>
                                         ElevatedButton(
                                           onPressed: _cargarCanciones,
                                           style: ElevatedButton.styleFrom(
-                                            backgroundColor: colores.primary,
+                                            backgroundColor:
+                                                colores.primary,
                                           ),
                                           child: Text(
                                             'Buscar de nuevo',
@@ -222,21 +249,32 @@ class _HomeScreenState extends State<HomeScreen>
                                       return SongTile(
                                         cancion: _canciones[idx],
                                         isPlaying:
-                                            _serviceMusica.currentIndex == idx,
+                                            _serviceMusica.currentIndex ==
+                                                idx,
                                         onTap: () {
                                           ListasScreen.activeQueue =
                                               List.from(_canciones);
+
                                           ListasScreen.activeSourceName =
                                               'Canciones';
+
                                           _tapCancion(idx);
                                         },
                                       );
                                     },
                                   ),
+
+                            // Pestaña de listas
                             ListasScreen(
                               deviceSongs: _canciones,
-                              onPlaySong: (song, queue, sourceName) {
-                                final idx = _canciones.indexOf(song);
+                              onPlaySong: (
+                                song,
+                                queue,
+                                sourceName,
+                              ) {
+                                final idx =
+                                    _canciones.indexOf(song);
+
                                 if (idx != -1) {
                                   _tapCancion(idx);
                                 }
@@ -245,12 +283,17 @@ class _HomeScreenState extends State<HomeScreen>
                           ],
                         ),
                 ),
+
+                // Mini reproductor
                 if (_serviceMusica.cancionAct != null)
                   MiniPlyr(
                     onTap: () => _reproductorOpen(context),
                     pause: () async {
                       await _serviceMusica.pause();
-                      setState(() {});
+
+                      if (mounted) {
+                        setState(() {});
+                      }
                     },
                   ),
               ],

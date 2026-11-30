@@ -2,7 +2,6 @@
 import 'dart:typed_data';
 
 import 'package:flowing_music/elementos/texto.dart';
-import 'package:flowing_music/ventanas/home.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -39,7 +38,9 @@ class _ReproductorState extends State<Reproductor> {
     final colores = Theme.of(context).colorScheme;
     final cancionAct = _serviceMusica.cancionAct;
     final sigCancion = _serviceMusica.sigCancion;
-    final Uint8List? portada = _serviceMusica.getArtwork(cancionAct);
+
+    final Uint8List? portada =
+        _serviceMusica.getArtwork(cancionAct);
 
     if (cancionAct == null) {
       return Scaffold(
@@ -54,7 +55,9 @@ class _ReproductorState extends State<Reproductor> {
             Center(
               child: Text(
                 'No se esta reproduciendo ninguna canción.',
-                style: txtStyle(color: colores.onSurface),
+                style: txtStyle(
+                  color: colores.onSurface,
+                ),
               ),
             ),
           ],
@@ -68,15 +71,13 @@ class _ReproductorState extends State<Reproductor> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         shape: Border(
-          top: BorderSide(color: colores.primary, width: 5),
+          top: BorderSide(
+            color: colores.primary,
+            width: 5,
+          ),
         ),
         leading: IconButton(
-          onPressed: () => Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (context) => const HomeScreen(),
-            ),
-          ),
+          onPressed: () => Navigator.pop(context),
           icon: Icon(
             Icons.arrow_back,
             color: colores.onSurface,
@@ -102,7 +103,9 @@ class _ReproductorState extends State<Reproductor> {
                       color: colores.primary,
                       boxShadow: [
                         BoxShadow(
-                          color: colores.primary.withValues(alpha: 0.7),
+                          color: colores.primary.withValues(
+                            alpha: 0.7,
+                          ),
                           blurRadius: 50,
                         ),
                       ],
@@ -127,11 +130,13 @@ class _ReproductorState extends State<Reproductor> {
                               color: colores.surface,
                               shape: BoxShape.circle,
                             ),
-                            child: portada != null && portada.isNotEmpty
+                            child: portada != null &&
+                                    portada.isNotEmpty
                                 ? Image.memory(
                                     portada,
                                     fit: BoxFit.cover,
-                                    errorBuilder: (_, __, ___) => Icon(
+                                    errorBuilder: (_, __, ___) =>
+                                        Icon(
                                       Icons.music_note,
                                       color: colores.primary,
                                     ),
@@ -160,6 +165,7 @@ class _ReproductorState extends State<Reproductor> {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
+
                   Text(
                     cancionAct.artist,
                     style: txtStyle(
@@ -173,16 +179,20 @@ class _ReproductorState extends State<Reproductor> {
 
                   // Barra de progreso
                   StreamBuilder<Duration>(
-                    stream: _serviceMusica.audioPlayer.positionStream,
+                    stream: _serviceMusica
+                        .audioPlayer.positionStream,
                     builder: (context, snapshot) {
-                      final position = snapshot.data ?? Duration.zero;
+                      final position =
+                          snapshot.data ?? Duration.zero;
+
                       final duration =
                           _serviceMusica.audioPlayer.duration ??
                               Duration.zero;
 
-                      final maximo = duration.inMilliseconds > 0
-                          ? duration.inMilliseconds.toDouble()
-                          : 1.0;
+                      final maximo =
+                          duration.inMilliseconds > 0
+                              ? duration.inMilliseconds.toDouble()
+                              : 1.0;
 
                       final valor = position.inMilliseconds
                           .toDouble()
@@ -201,8 +211,8 @@ class _ReproductorState extends State<Reproductor> {
                               );
                             },
                             activeColor: colores.primary,
-                            inactiveColor:
-                                colores.onSurface.withValues(alpha: 0.30),
+                            inactiveColor: colores.onSurface
+                                .withValues(alpha: 0.30),
                           ),
                           Padding(
                             padding: const EdgeInsets.symmetric(
@@ -238,7 +248,8 @@ class _ReproductorState extends State<Reproductor> {
 
                   // Controles de reproducción
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    mainAxisAlignment:
+                        MainAxisAlignment.spaceEvenly,
                     children: [
                       IconButton(
                         onPressed: () {
@@ -251,10 +262,14 @@ class _ReproductorState extends State<Reproductor> {
                           color: colores.onSurface,
                         ),
                       ),
+
                       IconButton(
                         onPressed: () async {
                           await _serviceMusica.prev();
-                          setState(() {});
+
+                          if (mounted) {
+                            setState(() {});
+                          }
                         },
                         icon: Icon(
                           Icons.skip_previous,
@@ -262,16 +277,23 @@ class _ReproductorState extends State<Reproductor> {
                           color: colores.onSurface,
                         ),
                       ),
+
+                      // Botón reproducir / pausar
                       StreamBuilder<PlayerState>(
-                        stream:
-                            _serviceMusica.audioPlayer.playerStateStream,
+                        stream: _serviceMusica
+                            .audioPlayer.playerStateStream,
                         builder: (context, snapshot) {
                           final estado = snapshot.data;
-                          final playing = estado?.playing ?? false;
-                          final procesando = estado?.processingState;
+                          final playing =
+                              estado?.playing ?? false;
 
-                          if (procesando == ProcessingState.loading ||
-                              procesando == ProcessingState.buffering) {
+                          final procesando =
+                              estado?.processingState;
+
+                          if (procesando ==
+                                  ProcessingState.loading ||
+                              procesando ==
+                                  ProcessingState.buffering) {
                             return SizedBox(
                               width: 60,
                               height: 60,
@@ -294,7 +316,6 @@ class _ReproductorState extends State<Reproductor> {
                             child: IconButton(
                               onPressed: () async {
                                 await _serviceMusica.pause();
-                                setState(() {});
                               },
                               icon: Icon(
                                 playing
@@ -307,10 +328,14 @@ class _ReproductorState extends State<Reproductor> {
                           );
                         },
                       ),
+
                       IconButton(
                         onPressed: () async {
                           await _serviceMusica.next();
-                          setState(() {});
+
+                          if (mounted) {
+                            setState(() {});
+                          }
                         },
                         icon: Icon(
                           Icons.skip_next,
@@ -318,15 +343,19 @@ class _ReproductorState extends State<Reproductor> {
                           color: colores.onSurface,
                         ),
                       ),
+
                       IconButton(
                         onPressed: () {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (context) => const ListasRepro(),
+                              builder: (context) =>
+                                  const ListasRepro(),
                             ),
                           );
+
                           _serviceMusica.shuffle();
+
                           setState(() {});
                         },
                         icon: Icon(
@@ -340,11 +369,15 @@ class _ReproductorState extends State<Reproductor> {
 
                   const Spacer(),
 
+                  // Siguiente canción
                   SongNxt(
                     sigCancion: sigCancion,
                     onTap: () async {
                       await _serviceMusica.next();
-                      setState(() {});
+
+                      if (mounted) {
+                        setState(() {});
+                      }
                     },
                   ),
                 ],
@@ -357,10 +390,14 @@ class _ReproductorState extends State<Reproductor> {
   }
 
   String _formatoDuracion(Duration duration) {
-    String dosDig(int n) => n.toString().padLeft(2, '0');
+    String dosDig(int n) =>
+        n.toString().padLeft(2, '0');
 
-    final minutes = dosDig(duration.inMinutes.remainder(60));
-    final seconds = dosDig(duration.inSeconds.remainder(60));
+    final minutes =
+        dosDig(duration.inMinutes.remainder(60));
+
+    final seconds =
+        dosDig(duration.inSeconds.remainder(60));
 
     return '$minutes:$seconds';
   }

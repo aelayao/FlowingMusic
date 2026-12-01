@@ -1,3 +1,4 @@
+
 import 'dart:convert';
 
 import 'package:flowing_music/elementos/texto.dart';
@@ -9,7 +10,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 class PlaylistItem {
   final String name;
   final List<dynamic> songs;
-  PlaylistItem({required this.name, List<dynamic>? songs}) : songs = songs ?? [];
+
+  PlaylistItem({required this.name, List<dynamic>? songs})
+      : songs = songs ?? [];
 }
 
 class ListasScreen extends StatefulWidget {
@@ -19,8 +22,14 @@ class ListasScreen extends StatefulWidget {
   static List<dynamic> activeQueue = [];
   static String activeSourceName = 'Canciones';
   static PlaylistItem? pendingOpen;
-  static List<PlaylistItem> get currentLists => _ListasScreenState.currentLists;
+  static List<PlaylistItem> get currentLists =>
+      _ListasScreenState.currentLists;
 
+  const ListasScreen({
+    super.key,
+    this.deviceSongs = const [],
+    this.onPlaySong,
+  });
   const ListasScreen({
     super.key,
     this.deviceSongs = const [],
@@ -33,6 +42,7 @@ class ListasScreen extends StatefulWidget {
     TabController? tabController,
   }) {
     tabController?.animateTo(tabIndex);
+
     final found = currentLists.cast<PlaylistItem?>().firstWhere(
           (p) => p?.name == activeSourceName,
           orElse: () => null,
@@ -49,9 +59,14 @@ class ListasScreen extends StatefulWidget {
 
 class _ListasScreenState extends State<ListasScreen>
     with AutomaticKeepAliveClientMixin {
+class _ListasScreenState extends State<ListasScreen>
+    with AutomaticKeepAliveClientMixin {
   static const _key = 'flowing_music_playlists_v1';
-  static List<PlaylistItem> currentLists = [PlaylistItem(name: 'Favoritos')];
+  static List<PlaylistItem> currentLists = [
+    PlaylistItem(name: 'Favoritos')
+  ];
   static _ListasScreenState? instance;
+
   PlaylistItem? _selected;
   bool _creating = false, _picking = false;
   final TextEditingController _ctrl = TextEditingController();
@@ -71,11 +86,16 @@ class _ListasScreenState extends State<ListasScreen>
   void dispose() {
     if (instance == this) instance = null;
     _ctrl.dispose();
+    _ctrl.dispose();
     super.dispose();
   }
 
   void _syncPending() {
     if (ListasScreen.pendingOpen != null && mounted) {
+      setState(() {
+        _selected = ListasScreen.pendingOpen;
+        _picking = false;
+      });
       setState(() {
         _selected = ListasScreen.pendingOpen;
         _picking = false;
@@ -100,6 +120,7 @@ class _ListasScreenState extends State<ListasScreen>
         if (v != null) return v.toString();
       } catch (_) {}
     }
+
     return s.toString();
   }
 
@@ -125,9 +146,14 @@ class _ListasScreenState extends State<ListasScreen>
   Future<void> _loadSaved() async {
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString(_key);
+
     if (raw == null || !mounted) return;
+
     final List decoded = jsonDecode(raw);
-    final byId = {for (final s in widget.deviceSongs) _songId(s): s};
+    final byId = {
+      for (final s in widget.deviceSongs) _songId(s): s
+    };
+
     setState(() {
       currentLists = decoded
           .map(
@@ -148,256 +174,84 @@ class _ListasScreenState extends State<ListasScreen>
 
   void _addList() {
     final n = _ctrl.text.trim();
+
     if (n.isNotEmpty) {
-      setState(() {
-        currentLists.add(PlaylistItem(name: n));
-        _ctrl.clear();
-        _creating = false;
-      });
+      setState(() { currentLists.add(PlaylistItem(name: n)); _ctrl.clear(); _creating = false; });
       _saveDisk();
     }
   }
 
-  Widget _card({
-    required String title,
-    required String sub,
-    required IconData icon,
-    required VoidCallback onTap,
-    required bool esClaro,
-  }) {
-    final textoNormal = esClaro ? negro : blanco;
-    final textoSecundario =
-        esClaro ? negro.withOpacity(0.75) : blanco.withOpacity(0.8);
-
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12, left: 5, right: 5),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: esClaro
-              ? [
-                  blanco.withOpacity(0.38),
-                  moradoClr.withOpacity(0.26),
-                ]
-              : [transpP, transpL],
+  Widget _card({required String title, required String sub, required IconData icon, required VoidCallback onTap}) => Container(
+    margin: const EdgeInsets.only(bottom: 12, left: 5, right: 5),
+    decoration: BoxDecoration(
+      gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [transpP, transpL]),
+      borderRadius: BorderRadius.circular(20),
+      border: Border(bottom: BorderSide(color: negro, width: 5)),
+    ),
+    child: Material(
+      type: MaterialType.transparency,
+      child: ListTile(
+        contentPadding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+        leading: Container(
+          height: 50, width: 50,
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(100), gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [rosaClr, rosaOsc])),
+          child: Icon(icon, size: 30, color: rosa),
         ),
-        borderRadius: BorderRadius.circular(20),
-        border: Border(
-          bottom: BorderSide(
-            color: esClaro ? rosaOsc.withOpacity(0.22) : negro,
-            width: 5,
-          ),
-        ),
+        title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: txtStyle(size: 16)),
+        subtitle: Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: txtStyle(size: 14, weight: regular)),
+        onTap: onTap,
       ),
-      child: Material(
-        type: MaterialType.transparency,
-        child: ListTile(
-          contentPadding: const EdgeInsets.symmetric(
-            vertical: 8,
-            horizontal: 16,
-          ),
-          leading: Container(
-            height: 50,
-            width: 50,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(100),
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [rosaClr, rosaOsc],
-              ),
-            ),
-            child: Icon(
-              icon,
-              size: 30,
-              color: esClaro ? blanco : rosa,
-            ),
-          ),
-          title: Text(
-            title,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: txtStyle(size: 16, color: textoNormal),
-          ),
-          subtitle: Text(
-            sub,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: txtStyle(size: 14, weight: regular, color: textoSecundario),
-          ),
-          onTap: onTap,
-        ),
-      ),
-    );
-  }
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    return ValueListenableBuilder<bool>(
-      valueListenable: esModoOscuroNotifier,
-      builder: (context, esOscuro, _) {
-        final esClaro = !esOscuro;
-        final textoNormal = esClaro ? negro : blanco;
-        final acento = esClaro ? rosaOsc : rosaClr;
-
-        if (_selected != null) {
-          final p = _selected!;
-          return ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              Row(
-                children: [
-                  IconButton(
-                    onPressed: () => setState(() {
-                      _selected = null;
-                      _picking = false;
-                    }),
-                    icon: Icon(Icons.arrow_back, color: acento),
-                  ),
-                  Expanded(
-                    child: Text(
-                      p.name,
-                      style: txtStyle(size: 20, color: textoNormal),
-                    ),
-                  ),
-                  TextButton(
-                    onPressed: () => setState(() => _picking = !_picking),
-                    child: Text(
-                      _picking ? 'Listo' : '+ Agregar',
-                      style: txtStyle(size: 15, color: acento),
-                    ),
-                  ),
-                ],
-              ),
-              if (_picking)
-                for (final s in widget.deviceSongs)
-                  _card(
-                    esClaro: esClaro,
-                    title: _title(s),
-                    sub: p.songs.contains(s)
-                        ? 'En la lista (toca para quitar)'
-                        : 'Toca para agregar',
-                    icon: p.songs.contains(s) ? Icons.check : Icons.add,
-                    onTap: () {
-                      setState(
-                        () => p.songs.contains(s)
-                            ? p.songs.remove(s)
-                            : p.songs.add(s),
-                      );
-                      _saveDisk();
-                    },
-                  ),
-              if (!_picking && p.songs.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 32),
-                  child: Center(
-                    child: Text(
-                      'Playlist vacía',
-                      style: txtStyle(
-                        size: 16,
-                        weight: regular,
-                        color: textoNormal,
-                      ),
-                    ),
-                  ),
-                ),
-              if (!_picking)
-                for (final s in p.songs)
-                  _card(
-                    esClaro: esClaro,
-                    title: _title(s),
-                    sub: 'Reproducir',
-                    icon: Icons.play_arrow_rounded,
-                    onTap: () {
-                      ListasScreen.activeQueue = List.from(p.songs);
-                      ListasScreen.activeSourceName = p.name;
-                      widget.onPlaySong?.call(
-                        s,
-                        ListasScreen.activeQueue,
-                        p.name,
-                      );
-                    },
-                  ),
-            ],
-          );
-        }
-
-        return ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            for (final p in currentLists)
-              _card(
-                esClaro: esClaro,
-                title: p.name,
-                sub: '${p.songs.length} canciones',
-                icon: p.name == 'Favoritos'
-                    ? Icons.favorite
-                    : Icons.queue_music,
-                onTap: () => setState(() => _selected = p),
-              ),
+    if (_selected != null) {
+      final p = _selected!;
+      return ListView(padding: const EdgeInsets.all(16), children: [
+        Row(children: [
+          IconButton(onPressed: () => setState(() { _selected = null; _picking = false; }), icon: Icon(Icons.arrow_back, color: rosaClr)),
+          Expanded(child: Text(p.name, style: txtStyle(size: 20))),
+          TextButton(onPressed: () => setState(() => _picking = !_picking), child: Text(_picking ? 'Listo' : '+ Agregar', style: txtStyle(size: 15, color: rosaClr))),
+        ]),
+        if (_picking)
+          for (final s in widget.deviceSongs)
             _card(
-              esClaro: esClaro,
-              title: 'Agregar playlist',
-              sub: 'Crear nueva lista',
-              icon: Icons.add,
-              onTap: () => setState(() => _creating = !_creating),
+              title: _title(s),
+              sub: p.songs.contains(s) ? 'En la lista (toca para quitar)' : 'Toca para agregar',
+              icon: p.songs.contains(s) ? Icons.check : Icons.add,
+              onTap: () { setState(() => p.songs.contains(s) ? p.songs.remove(s) : p.songs.add(s)); _saveDisk(); },
             ),
-            if (_creating)
-              Container(
-                margin: const EdgeInsets.symmetric(horizontal: 5),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 6,
-                ),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: esClaro
-                        ? [
-                            blanco.withOpacity(0.38),
-                            moradoClr.withOpacity(0.26),
-                          ]
-                        : [transpP, transpL],
-                  ),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border(
-                    bottom: BorderSide(
-                      color: esClaro ? rosaOsc.withOpacity(0.22) : negro,
-                      width: 5,
-                    ),
-                  ),
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        controller: _ctrl,
-                        style: txtStyle(size: 15, color: textoNormal),
-                        decoration: InputDecoration(
-                          hintText: 'Nombre de la playlist...',
-                          hintStyle: txtStyle(
-                            size: 14,
-                            weight: regular,
-                            color: textoNormal.withOpacity(0.65),
-                          ),
-                          border: InputBorder.none,
-                        ),
-                      ),
-                    ),
-                    TextButton(
-                      onPressed: _addList,
-                      child: Text(
-                        'Crear',
-                        style: txtStyle(size: 15, color: acento),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-          ],
-        );
-      },
-    );
+        if (!_picking && p.songs.isEmpty)
+          Padding(padding: const EdgeInsets.symmetric(vertical: 32), child: Center(child: Text('Playlist vacía', style: txtStyle(size: 16, weight: regular)))),
+        if (!_picking)
+          for (final s in p.songs)
+            _card(
+              title: _title(s),
+              sub: 'Reproducir',
+              icon: Icons.play_arrow_rounded,
+              onTap: () {
+                ListasScreen.activeQueue = List.from(p.songs);
+                ListasScreen.activeSourceName = p.name;
+                widget.onPlaySong?.call(s, ListasScreen.activeQueue, p.name);
+              },
+            ),
+      ]);
+    }
+    return ListView(padding: const EdgeInsets.all(16), children: [
+      for (final p in currentLists) _card(title: p.name, sub: '${p.songs.length} canciones', icon: p.name == 'Favoritos' ? Icons.favorite : Icons.queue_music, onTap: () => setState(() => _selected = p)),
+      _card(title: 'Agregar playlist', sub: 'Crear nueva lista', icon: Icons.add, onTap: () => setState(() => _creating = !_creating)),
+      if (_creating)
+        Container(
+          margin: const EdgeInsets.symmetric(horizontal: 5),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+          decoration: BoxDecoration(gradient: LinearGradient(colors: [transpP, transpL]), borderRadius: BorderRadius.circular(20), border: Border(bottom: BorderSide(color: negro, width: 5))),
+          child: Row(children: [
+            Expanded(child: TextField(controller: _ctrl, style: txtStyle(size: 15), decoration: InputDecoration(hintText: 'Nombre de la playlist...', hintStyle: txtStyle(size: 14, weight: regular), border: InputBorder.none))),
+            TextButton(onPressed: _addList, child: Text('Crear', style: txtStyle(size: 15, color: rosaClr))),
+          ]),
+        ),
+    ]);
   }
 }

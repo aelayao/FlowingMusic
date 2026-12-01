@@ -33,9 +33,13 @@ flutter:
   uses-material-design: true
 
   assets:
-    - assets/home_bg.png
-    - assets/listas_bg.png
-    - assets/ply_bg.png
+  - assets/home_bg.png
+  - assets/home_bg_claro.jpg
+  - assets/listas_bg.png
+  - assets/ply_bg.png
+  - assets/ply_bg_claro.jpg
+  - assets/listas_bg_claro.jpg
+    
     
   fonts:
     - family: Gabarito

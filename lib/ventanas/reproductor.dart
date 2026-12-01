@@ -38,7 +38,7 @@ class _ReproductorState extends State<Reproductor> {
   Widget build(BuildContext context) {
     return ValueListenableBuilder<Cancion?>(
       valueListenable: cancionActualNotifier,
-      builder: (context, _, __) {
+      builder: (context, _, _) {
         final cancionAct = _serviceMusica.cancionAct;
         final sigCancion = _serviceMusica.sigCancion;
         final Uint8List? portada = _serviceMusica.getArtwork(cancionAct);
@@ -48,7 +48,7 @@ class _ReproductorState extends State<Reproductor> {
           builder: (context, esOscuro, _) {
             final esClaro = !esOscuro;
             final textoPrincipal = esClaro ? negro : blanco;
-            final textoSecundario = esClaro ? negro.withOpacity(0.75) : blanco;
+            final textoSecundario = esClaro ? negro.withValues(alpha: 0.75) : blanco;
             final colorControles = esClaro ? negro : blanco;
             final colorAcento = esClaro ? rosaOsc : rosaClr;
 
@@ -82,7 +82,7 @@ class _ReproductorState extends State<Reproductor> {
                 elevation: 0,
                 shape: Border(
                   top: BorderSide(
-                    color: esClaro ? rosaOsc.withOpacity(0.45) : moradoP,
+                    color: esClaro ? rosaOsc.withValues(alpha: 0.45) : moradoP,
                     width: 5,
                   ),
                 ),
@@ -113,12 +113,12 @@ class _ReproductorState extends State<Reproductor> {
                             height: 210,
                             decoration: BoxDecoration(
                               color: esClaro
-                                  ? moradoClr.withOpacity(0.32)
+                                  ? moradoClr.withValues(alpha: 0.32)
                                   : moradoMed,
                               boxShadow: esClaro
                                   ? [
                                       BoxShadow(
-                                        color: rosaOsc.withOpacity(0.14),
+                                        color: rosaOsc.withValues(alpha: 0.14),
                                         blurRadius: 24,
                                         offset: const Offset(0, 0),
                                       ),
@@ -155,7 +155,7 @@ class _ReproductorState extends State<Reproductor> {
                                         ? Image.memory(
                                             portada,
                                             fit: BoxFit.cover,
-                                            errorBuilder: (_, __, ___) => Icon(
+                                            errorBuilder: (_, _, _) => Icon(
                                               Icons.circle,
                                               size: 25,
                                               color: rosaClr,
@@ -224,7 +224,7 @@ class _ReproductorState extends State<Reproductor> {
                                     },
                                     activeColor: colorAcento,
                                     inactiveColor: esClaro
-                                        ? moradoMed.withOpacity(0.28)
+                                        ? moradoMed.withValues(alpha: 0.28)
                                         : negro,
                                   ),
                                   Padding(
@@ -278,7 +278,7 @@ class _ReproductorState extends State<Reproductor> {
                                       size: 24,
                                       color: aleatoria
                                           ? rosaOsc
-                                          : colorControles.withOpacity(0.75),
+                                          : colorControles.withValues(alpha: 0.75),
                                     ),
                                   ),
                                   IconButton(

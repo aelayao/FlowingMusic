@@ -52,7 +52,7 @@ class _ListasReproState extends State<ListasRepro> {
   }) {
     final textoNormal = esClaro ? negro : blanco;
     final textoSecundario =
-        esClaro ? negro.withOpacity(0.75) : blanco.withOpacity(0.8);
+        esClaro ? negro.withValues(alpha: 0.75) : blanco.withValues(alpha: 0.8);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12, left: 5, right: 5),
@@ -62,15 +62,15 @@ class _ListasReproState extends State<ListasRepro> {
           end: Alignment.bottomCenter,
           colors: esClaro
               ? [
-                  blanco.withOpacity(0.38),
-                  moradoClr.withOpacity(0.26),
+                  blanco.withValues(alpha: 0.38),
+                  moradoClr.withValues(alpha: 0.26),
                 ]
               : [transpP, transpL],
         ),
         borderRadius: BorderRadius.circular(20),
         border: Border(
           bottom: BorderSide(
-            color: esClaro ? rosaOsc.withOpacity(0.22) : negro,
+            color: esClaro ? rosaOsc.withValues(alpha: 0.22) : negro,
             width: 5,
           ),
         ),
@@ -135,7 +135,7 @@ class _ListasReproState extends State<ListasRepro> {
             elevation: 0,
             shape: Border(
               top: BorderSide(
-                color: esClaro ? rosaOsc.withOpacity(0.45) : moradoP,
+                color: esClaro ? rosaOsc.withValues(alpha: 0.45) : moradoP,
                 width: 5,
               ),
             ),

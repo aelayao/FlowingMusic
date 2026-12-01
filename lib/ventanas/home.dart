@@ -136,8 +136,8 @@ class _HomeScreenState extends State<HomeScreen>
                           gradient: LinearGradient(
                             colors: esClaro
                                 ? [
-                                    blanco.withOpacity(0.45),
-                                    moradoClr.withOpacity(0.35),
+                                    blanco.withValues(alpha: 0.45),
+                                    moradoClr.withValues(alpha: 0.35),
                                   ]
                                 : [transpMo, transpM],
                           ),
@@ -164,15 +164,15 @@ class _HomeScreenState extends State<HomeScreen>
                             gradient: LinearGradient(
                               colors: esClaro
                                   ? [
-                                      moradoClr.withOpacity(0.75),
-                                      rosaClr.withOpacity(0.55),
+                                      moradoClr.withValues(alpha: 0.75),
+                                      rosaClr.withValues(alpha: 0.55),
                                     ]
                                   : [moradoClr, blanco],
                             ),
                           ),
                           labelColor: esClaro ? negro : moradoOsc,
                           unselectedLabelColor: esClaro
-                              ? moradoOsc.withOpacity(0.85)
+                              ? moradoOsc.withValues(alpha: 0.85)
                               : negro,
                           tabs: const [
                             Tab(text: 'Canciones'),

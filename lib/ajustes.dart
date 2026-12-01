@@ -37,7 +37,7 @@ class _AjustesScreenState extends State<AjustesScreen> {
         final esClaro = !esOscuro;
         final tituloColor = esClaro ? rosaOsc : blanco;
         final labelColor = esClaro ? rosaOsc : azul;
-        final barraColor = esClaro ? const Color(0xFF9DB2FF).withOpacity(0.75) : rosaOsc;
+        final barraColor = esClaro ? const Color(0xFF9DB2FF).withValues(alpha: 0.75) : rosaOsc;
 
         return Theme(
           data: esClaro ? modoClaro : modoOscuro,
@@ -60,7 +60,7 @@ class _AjustesScreenState extends State<AjustesScreen> {
                   margin: const EdgeInsets.symmetric(horizontal: 16),
                   decoration: BoxDecoration(
                     color: barraColor,
-                    boxShadow: [BoxShadow(color: barraColor.withOpacity(0.5), blurRadius: 12, offset: const Offset(0, 4))],
+                    boxShadow: [BoxShadow(color: barraColor.withValues(alpha: 0.5), blurRadius: 12, offset: const Offset(0, 4))],
                   ),
                 ),
               ),
@@ -91,20 +91,20 @@ class _AjustesScreenState extends State<AjustesScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text('Tema Claro', style: txtStyle(size: 18, weight: bold, fam: russo, color: labelColor)),
-                                Text('Cambiar colores a modo claro', style: txtStyle(size: 15, weight: regular, color: esClaro ? negro : blanco.withOpacity(0.85))),
+                                Text('Cambiar colores a modo claro', style: txtStyle(size: 15, weight: regular, color: esClaro ? negro : blanco.withValues(alpha: 0.85))),
                               ],
                             ),
                           ),
                           Switch(
                             value: esClaro,
                             onChanged: _setTemaClaro,
-                            activeColor: blanco,
+                            activeThumbColor: blanco,
                             activeTrackColor: esClaro ? rosaOsc : azul,
                           ),
                         ],
                       ),
                       const SizedBox(height: 14),
-                      Divider(thickness: 1.2, color: esClaro ? rosaOsc.withOpacity(0.45) : rosaClr.withOpacity(0.65)),
+                      Divider(thickness: 1.2, color: esClaro ? rosaOsc.withValues(alpha: 0.45) : rosaClr.withValues(alpha: 0.65)),
                     ],
                   ),
                 ),

@@ -183,7 +183,7 @@ class _ListasScreenState extends State<ListasScreen>
     required bool esClaro,
   }) {
     final colorTitulo = esClaro ? negro : blanco;
-    final colorSub = esClaro ? negro.withOpacity(0.75) : blanco.withOpacity(0.8);
+    final colorSub = esClaro ? negro.withValues(alpha: 0.75) : blanco.withValues(alpha: 0.8);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12, left: 5, right: 5),
@@ -193,15 +193,15 @@ class _ListasScreenState extends State<ListasScreen>
           end: Alignment.bottomCenter,
           colors: esClaro
               ? [
-                  blanco.withOpacity(0.55),
-                  moradoClr.withOpacity(0.32),
+                  blanco.withValues(alpha: 0.55),
+                  moradoClr.withValues(alpha: 0.32),
                 ]
               : [transpP, transpL],
         ),
         borderRadius: BorderRadius.circular(20),
         border: Border(
           bottom: BorderSide(
-            color: esClaro ? rosaOsc.withOpacity(0.3) : negro,
+            color: esClaro ? rosaOsc.withValues(alpha: 0.3) : negro,
             width: 5,
           ),
         ),
@@ -249,7 +249,7 @@ class _ListasScreenState extends State<ListasScreen>
       builder: (context, esOscuro, _) {
         final esClaro = !esOscuro;
         final colorTitulo = esClaro ? negro : blanco;
-        final colorSub = esClaro ? negro.withOpacity(0.75) : blanco.withOpacity(0.8);
+        final colorSub = esClaro ? negro.withValues(alpha: 0.75) : blanco.withValues(alpha: 0.8);
 
         if (_selected != null) {
           final p = _selected!;
@@ -361,15 +361,15 @@ class _ListasScreenState extends State<ListasScreen>
                   gradient: LinearGradient(
                     colors: esClaro
                         ? [
-                            blanco.withOpacity(0.55),
-                            moradoClr.withOpacity(0.32),
+                            blanco.withValues(alpha: 0.55),
+                            moradoClr.withValues(alpha: 0.32),
                           ]
                         : [transpP, transpL],
                   ),
                   borderRadius: BorderRadius.circular(20),
                   border: Border(
                     bottom: BorderSide(
-                      color: esClaro ? rosaOsc.withOpacity(0.3) : negro,
+                      color: esClaro ? rosaOsc.withValues(alpha: 0.3) : negro,
                       width: 5,
                     ),
                   ),

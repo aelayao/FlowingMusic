@@ -7,7 +7,7 @@ const regular = FontWeight.normal;
 const gabarito = 'Gabarito';
 const russo = 'RussoOne';
 
-txtStyle({double? size = 18, color = blanco, weight = bold, fam = gabarito}) {
+TextStyle txtStyle({double? size = 18, color = blanco, weight = bold, fam = gabarito}) {
   return TextStyle(
     fontSize: size,
     color: color,

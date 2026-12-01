@@ -10,3 +10,5 @@ ThemeData modoOscuro = ThemeData(
     inversePrimary: blanco,
   ),
 );
+
+final ValueNotifier<bool> esModoOscuroNotifier = ValueNotifier<bool>(true);

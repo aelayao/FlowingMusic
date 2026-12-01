@@ -1,6 +1,8 @@
+import 'package:flowing_music/elementos/fondo_claro.dart';
 import 'package:flowing_music/elementos/texto.dart';
 import 'package:flowing_music/listas.dart';
 import 'package:flowing_music/temas/colores.dart';
+import 'package:flowing_music/temas/tema_osc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'home.dart';
@@ -17,9 +19,15 @@ class ListasRepro extends StatefulWidget {
 class _ListasReproState extends State<ListasRepro> {
   PlaylistItem? _abierta;
 
-  Widget _buildBackground() {
+  Widget _buildBackground(bool esClaro) {
     return Positioned.fill(
-      child: Image.asset('assets/listas_bg.png', fit: BoxFit.cover),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.asset('assets/listas_bg.png', fit: BoxFit.cover),
+          if (esClaro) const FondoClaroPastel(variante: 2),
+        ],
+      ),
     );
   }
 
@@ -37,22 +45,38 @@ class _ListasReproState extends State<ListasRepro> {
     required String sub,
     required IconData icon,
     required VoidCallback onTap,
+    required bool esClaro,
   }) {
+    final textoNormal = esClaro ? negro : blanco;
+    final textoSecundario =
+        esClaro ? negro.withOpacity(0.75) : blanco.withOpacity(0.8);
+
     return Container(
       margin: const EdgeInsets.only(bottom: 12, left: 5, right: 5),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [transpP, transpL],
+          colors: esClaro
+              ? [
+                  blanco.withOpacity(0.38),
+                  moradoClr.withOpacity(0.26),
+                ]
+              : [transpP, transpL],
         ),
         borderRadius: BorderRadius.circular(20),
-        border: Border(bottom: BorderSide(color: negro, width: 5)),
+        border: Border(
+          bottom: BorderSide(
+            color: esClaro ? rosaOsc.withOpacity(0.22) : negro,
+            width: 5,
+          ),
+        ),
       ),
       child: Material(
         type: MaterialType.transparency,
         child: ListTile(
-          contentPadding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+          contentPadding:
+              const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
           leading: Container(
             height: 50,
             width: 50,
@@ -64,19 +88,23 @@ class _ListasReproState extends State<ListasRepro> {
                 colors: [rosaClr, rosaOsc],
               ),
             ),
-            child: Icon(icon, size: 30, color: rosa),
+            child: Icon(
+              icon,
+              size: 30,
+              color: esClaro ? blanco : rosa,
+            ),
           ),
           title: Text(
             title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: txtStyle(size: 16),
+            style: txtStyle(size: 16, color: textoNormal),
           ),
           subtitle: Text(
             sub,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: txtStyle(size: 14, weight: regular),
+            style: txtStyle(size: 14, weight: regular, color: textoSecundario),
           ),
           onTap: onTap,
         ),
@@ -89,72 +117,89 @@ class _ListasReproState extends State<ListasRepro> {
     final playlists = ListasScreen.currentLists;
     final origenActual = ListasScreen.activeSourceName;
 
-    return Scaffold(
-      extendBodyBehindAppBar: true,
-      backgroundColor: Colors.transparent,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        shape: Border(top: BorderSide(color: moradoP, width: 5)),
-        title: Text(
-          _abierta?.name ?? 'Listas',
-          style: txtStyle(size: 20),
-        ),
-        leading: IconButton(
-          onPressed: () {
-            if (_abierta != null) {
-              setState(() => _abierta = null);
-            } else {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => HomeScreen()),
-              );
-            }
-          },
-          icon: Icon(Icons.arrow_back, color: blanco),
-        ),
-      ),
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          _buildBackground(),
-          SafeArea(
-            child: _abierta != null
-                ? ListView(
-                    padding: const EdgeInsets.all(16),
-                    children: [
-                      for (final s in _abierta!.songs)
-                        _card(
-                          title: _tituloCancion(s),
-                          sub: 'Reproducir',
-                          icon: Icons.play_arrow_rounded,
-                          onTap: () {
-                            ListasScreen.activeQueue = List.from(_abierta!.songs);
-                            ListasScreen.activeSourceName = _abierta!.name;
-                            widget.onPlaySong?.call(s);
-                          },
-                        ),
-                    ],
-                  )
-                : ListView(
-                    padding: const EdgeInsets.all(16),
-                    children: [
-                      for (final p in playlists)
-                        _card(
-                          title: p.name,
-                          sub: origenActual == p.name
-                              ? '${p.songs.length} canciones · Aquí reprodujiste'
-                              : '${p.songs.length} canciones',
-                          icon: p.name == 'Favoritos'
-                              ? Icons.favorite
-                              : Icons.queue_music,
-                          onTap: () => setState(() => _abierta = p),
-                        ),
-                    ],
-                  ),
+    return ValueListenableBuilder<bool>(
+      valueListenable: esModoOscuroNotifier,
+      builder: (context, esOscuro, _) {
+        final esClaro = !esOscuro;
+        final textoTitulo = esClaro ? rosaOsc : blanco;
+        final colorIcono = esClaro ? rosaOsc : blanco;
+
+        return Scaffold(
+          extendBodyBehindAppBar: true,
+          backgroundColor: Colors.transparent,
+          appBar: AppBar(
+            backgroundColor: Colors.transparent,
+            elevation: 0,
+            shape: Border(
+              top: BorderSide(
+                color: esClaro ? rosaOsc.withOpacity(0.45) : moradoP,
+                width: 5,
+              ),
+            ),
+            title: Text(
+              _abierta?.name ?? 'Listas',
+              style: txtStyle(size: 20, color: textoTitulo),
+            ),
+            leading: IconButton(
+              onPressed: () {
+                if (_abierta != null) {
+                  setState(() => _abierta = null);
+                } else {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => HomeScreen()),
+                  );
+                }
+              },
+              icon: Icon(Icons.arrow_back, color: colorIcono),
+            ),
           ),
-        ],
-      ),
+          body: Stack(
+            fit: StackFit.expand,
+            children: [
+              _buildBackground(esClaro),
+              SafeArea(
+                child: _abierta != null
+                    ? ListView(
+                        padding: const EdgeInsets.all(16),
+                        children: [
+                          for (final s in _abierta!.songs)
+                            _card(
+                              esClaro: esClaro,
+                              title: _tituloCancion(s),
+                              sub: 'Reproducir',
+                              icon: Icons.play_arrow_rounded,
+                              onTap: () {
+                                ListasScreen.activeQueue =
+                                    List.from(_abierta!.songs);
+                                ListasScreen.activeSourceName = _abierta!.name;
+                                widget.onPlaySong?.call(s);
+                              },
+                            ),
+                        ],
+                      )
+                    : ListView(
+                        padding: const EdgeInsets.all(16),
+                        children: [
+                          for (final p in playlists)
+                            _card(
+                              esClaro: esClaro,
+                              title: p.name,
+                              sub: origenActual == p.name
+                                  ? '${p.songs.length} canciones · Aquí reprodujiste'
+                                  : '${p.songs.length} canciones',
+                              icon: p.name == 'Favoritos'
+                                  ? Icons.favorite
+                                  : Icons.queue_music,
+                              onTap: () => setState(() => _abierta = p),
+                            ),
+                        ],
+                      ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

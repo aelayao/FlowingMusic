@@ -3,11 +3,18 @@ import 'package:flowing_music/elementos/texto.dart';
 import 'package:flowing_music/temas/colores.dart';
 import 'package:flowing_music/temas/tema_clr.dart';
 import 'package:flowing_music/temas/tema_osc.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class AjustesScreen extends StatefulWidget {
   const AjustesScreen({super.key});
+
+  /// Llama a esto en `main()` antes de `runApp` para cargar el tema guardado.
+  static Future<void> cargarTemaGuardado() async {
+    final prefs = await SharedPreferences.getInstance();
+    final claro = prefs.getBool(_AjustesScreenState._keyTemaClaro) ?? false;
+    esModoOscuroNotifier.value = !claro;
+  }
 
   @override
   State<AjustesScreen> createState() => _AjustesScreenState();

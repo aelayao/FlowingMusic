@@ -1,11 +1,11 @@
 import 'package:flowing_music/elementos/fondo_claro.dart';
 import 'package:flowing_music/elementos/texto.dart';
 import 'package:flowing_music/listas.dart';
+import 'package:flowing_music/reproductor/canciones_model.dart';
+import 'package:flowing_music/reproductor/service_musica.dart';
 import 'package:flowing_music/temas/colores.dart';
 import 'package:flowing_music/temas/tema_osc.dart';
-import 'package:material_ui/material_ui.dart';
-
-import 'home.dart';
+import 'package:flutter/material.dart';
 
 class ListasRepro extends StatefulWidget {
   final void Function(dynamic song)? onPlaySong;
@@ -88,7 +88,7 @@ class _ListasReproState extends State<ListasRepro> {
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [colores.primary, colores.secondary],
+                colors: [rosaClr, rosaOsc],
               ),
             ),
             child: Icon(
@@ -119,7 +119,6 @@ class _ListasReproState extends State<ListasRepro> {
   Widget build(BuildContext context) {
     final playlists = ListasScreen.currentLists;
     final origenActual = ListasScreen.activeSourceName;
-    final colores = Theme.of(context).colorScheme;
 
     return ValueListenableBuilder<bool>(
       valueListenable: esModoOscuroNotifier,
@@ -148,11 +147,8 @@ class _ListasReproState extends State<ListasRepro> {
               onPressed: () {
                 if (_abierta != null) {
                   setState(() => _abierta = null);
-                } else {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (context) => HomeScreen()),
-                  );
+                } else if (Navigator.canPop(context)) {
+                  Navigator.pop(context);
                 }
               },
               icon: Icon(Icons.arrow_back, color: colorIcono),
@@ -173,11 +169,25 @@ class _ListasReproState extends State<ListasRepro> {
                               title: _tituloCancion(s),
                               sub: 'Reproducir',
                               icon: Icons.play_arrow_rounded,
-                              onTap: () {
+                              onTap: () async {
                                 ListasScreen.activeQueue =
                                     List.from(_abierta!.songs);
                                 ListasScreen.activeSourceName = _abierta!.name;
+                                if (s is Cancion) {
+                                  cancionActualNotifier.value = s;
+                                  final servicio = ServiceMusica();
+                                  final idx = servicio.songs.indexWhere(
+                                    (c) => c.path == s.path,
+                                  );
+                                  if (idx != -1) {
+                                    await servicio.play(idx);
+                                  }
+                                }
                                 widget.onPlaySong?.call(s);
+                                if (context.mounted &&
+                                    Navigator.canPop(context)) {
+                                  Navigator.pop(context);
+                                }
                               },
                             ),
                         ],

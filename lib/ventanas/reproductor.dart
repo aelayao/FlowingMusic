@@ -6,9 +6,8 @@ import 'package:flowing_music/elementos/texto.dart';
 import 'package:flowing_music/reproductor/canciones_model.dart';
 import 'package:flowing_music/reproductor/service_musica.dart';
 import 'package:flowing_music/temas/tema_osc.dart';
-import 'package:flowing_music/ventanas/home.dart';
+import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
-import 'package:material_ui/material_ui.dart';
 
 import '../temas/colores.dart';
 import 'listas_reproductor.dart';
@@ -89,12 +88,9 @@ class _ReproductorState extends State<Reproductor> {
                 ),
                 leading: IconButton(
                   onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => const HomeScreen(),
-                      ),
-                    );
+                    if (Navigator.canPop(context)) {
+                      Navigator.pop(context);
+                    }
                   },
                   icon: Icon(Icons.arrow_back, color: colorControles),
                 ),

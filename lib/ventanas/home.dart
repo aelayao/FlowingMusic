@@ -8,7 +8,7 @@ import 'package:flowing_music/reproductor/canciones_model.dart';
 import 'package:flowing_music/reproductor/service_musica.dart';
 import 'package:flowing_music/temas/colores.dart';
 import 'package:flowing_music/temas/tema_osc.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 import 'reproductor.dart';
 
@@ -54,8 +54,14 @@ class _HomeScreenState extends State<HomeScreen>
   }
 
   void _tapCancion(int idx) async {
-    await _serviceMusica.play(idx);
+    if (idx >= 0 && idx < _canciones.length) {
+      cancionActualNotifier.value = _canciones[idx];
+    }
     setState(() {});
+    await _serviceMusica.play(idx);
+    if (mounted) {
+      setState(() {});
+    }
   }
 
   void _reproductorOpen(BuildContext context) {
@@ -260,11 +266,19 @@ class _HomeScreenState extends State<HomeScreen>
                               ],
                             ),
                     ),
-                    if (_serviceMusica.cancionAct != null)
-                      MiniPlyr(
-                        onTap: () => _reproductorOpen(context),
-                        pause: () => setState(() {}),
-                      ),
+                    ValueListenableBuilder<Cancion?>(
+                      valueListenable: cancionActualNotifier,
+                      builder: (context, cancionNotifier, _) {
+                        if (cancionNotifier == null &&
+                            _serviceMusica.cancionAct == null) {
+                          return const SizedBox.shrink();
+                        }
+                        return MiniPlyr(
+                          onTap: () => _reproductorOpen(context),
+                          pause: () => setState(() {}),
+                        );
+                      },
+                    ),
                   ],
                 ),
               ),

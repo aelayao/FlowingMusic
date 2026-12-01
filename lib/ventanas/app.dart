@@ -1,6 +1,6 @@
 import 'package:flowing_music/temas/tema_clr.dart';
 import 'package:flowing_music/temas/tema_osc.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 import 'home.dart';
 

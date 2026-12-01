@@ -709,15 +709,6 @@
       "dependencies": []
     },
     {
-      "name": "code_assets",
-      "version": "2.2.0",
-      "dependencies": [
-        "collection",
-        "hooks",
-        "logging"
-      ]
-    },
-    {
       "name": "pub_semver",
       "version": "2.2.1",
       "dependencies": [
@@ -739,6 +730,15 @@
         "pub_semver",
         "record_use",
         "yaml"
+      ]
+    },
+    {
+      "name": "code_assets",
+      "version": "2.2.0",
+      "dependencies": [
+        "collection",
+        "hooks",
+        "logging"
       ]
     },
     {
